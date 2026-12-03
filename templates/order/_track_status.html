@@ -1,0 +1,26 @@
+{% load money %}
+<div class="text-center">
+  <p class="text-sm text-ink-2">Your token</p>
+  <p class="text-7xl font-semibold tracking-tight">#{{ order.token_number }}</p>
+  {% if order.status == 'CANCELLED' %}<p class="mt-3 pill pill-bad">Cancelled</p><p class="mt-2 text-sm text-ink-2">Please speak to the counter.</p>
+  {% elif order.status == 'READY' %}<p class="mt-3 inline-flex h-9 items-center rounded-full bg-ok-tint px-4 font-semibold text-ok">Ready — collect at the counter</p>
+  {% elif order.status == 'COMPLETED' %}<p class="mt-3 pill pill-mute">Collected. Enjoy!</p>
+  {% elif order.status == 'PREPARING' %}<p class="mt-3 inline-flex h-9 items-center rounded-full bg-warn-tint px-4 font-semibold text-warn">Being prepared</p>
+  {% else %}<p class="mt-3 inline-flex h-9 items-center rounded-full bg-info-tint px-4 font-semibold text-info">Order received</p>{% endif %}
+</div>
+<ol class="mx-auto mt-6 flex max-w-xs items-center justify-between" aria-label="Progress">
+  {% for label, i in stages %}<li class="flex flex-1 flex-col items-center gap-1.5 text-xs {% if idx >= i %}font-medium text-ink{% else %}text-ink-2{% endif %}">
+    <span class="h-1.5 w-full rounded-full {% if idx >= i %}bg-ink{% else %}bg-black/10{% endif %}"></span>{{ label }}</li>{% if not forloop.last %}<li class="w-2" aria-hidden="true"></li>{% endif %}{% endfor %}
+</ol>
+<div class="card mt-6 divide-y divide-hair text-sm">
+  {% for it in order.items.all %}<div class="flex justify-between gap-3 px-4 py-2.5"><span>{{ it.qty }}× {{ it.name }}{% if it.mod_text %}<span class="block text-ink-2">{{ it.mod_text }}</span>{% endif %}</span><span>{{ it.line_total|inr }}</span></div>{% endfor %}
+  <div class="flex justify-between px-4 py-2.5 font-semibold"><span>Total (incl. GST)</span><span>{{ order.total|inr }}</span></div>
+</div>
+{% if order.payment_status == 'UNPAID' and order.status != 'CANCELLED' %}
+<div class="mt-4 space-y-2">
+  {% if upi_link %}<a class="btn btn-primary w-full" href="{{ upi_link }}">Pay {{ order.total|inr }} with UPI</a>
+  <p class="text-center text-xs text-ink-2">After paying, show this screen at the counter so we can confirm.</p>
+  {% else %}<p class="rounded-xl bg-warn-tint p-3 text-center text-sm text-warn">Please pay {{ order.total|inr }} at the counter.</p>{% endif %}
+</div>
+{% elif order.payment_status == 'PAID' %}<p class="mt-4 text-center"><span class="pill pill-ok">Paid</span></p>{% endif %}
+{% if wa_link %}<a class="btn btn-secondary mt-3 w-full" href="{{ wa_link }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>Message us on WhatsApp</a>{% endif %}

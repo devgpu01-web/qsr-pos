@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Set up · POS{% endblock %}
+{% block body %}
+<main class="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center gap-4 px-5 py-8">
+  <div class="flex items-center gap-3"><span class="logo-mark" aria-hidden="true"></span><div><h1 class="text-xl">Welcome — let’s set up your shop</h1><p class="text-sm text-ink-2">One minute. You can change shop details later.</p></div></div>
+  <form method="post" class="card space-y-4 p-5" autocomplete="off" novalidate>{% csrf_token %}
+    {% if errors %}<ul class="space-y-1 rounded-xl bg-bad-tint px-3 py-2 text-sm text-bad" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    <h2 class="text-base">Owner login</h2>
+    <div><label class="label" for="u">Username</label><input id="u" name="username" class="field" value="{{ f.username }}" autocapitalize="none" required autofocus></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="label" for="p1">Password (10+ characters)</label><input id="p1" name="password" type="password" class="field" autocomplete="new-password" required></div>
+      <div><label class="label" for="p2">Repeat password</label><input id="p2" name="password2" type="password" class="field" autocomplete="new-password" required></div></div>
+    <div><label class="label" for="pin">4-digit approval PIN (for discounts &amp; cancellations)</label><input id="pin" name="pin" type="password" inputmode="numeric" maxlength="4" class="field text-center text-xl tracking-[0.6em]" required></div>
+    <h2 class="pt-1 text-base">Shop (printed on receipts)</h2>
+    <div><label class="label" for="s">Shop name</label><input id="s" name="shop" class="field" value="{{ f.shop }}" maxlength="80"></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="label" for="g">GSTIN</label><input id="g" name="gstin" class="field" value="{{ f.gstin }}" maxlength="15"></div>
+      <div><label class="label" for="fs">FSSAI number</label><input id="fs" name="fssai" class="field" value="{{ f.fssai }}" maxlength="14"></div></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="label" for="up">UPI ID</label><input id="up" name="upi" class="field" value="{{ f.upi }}" placeholder="shop@okbank"></div>
+      <div><label class="label" for="w">WhatsApp number</label><input id="w" name="whatsapp" class="field" value="{{ f.whatsapp }}" inputmode="numeric"></div></div>
+    <button class="btn btn-primary h-14 w-full text-base">Create my shop</button>
+  </form>
+  <a href="{% url 'activate' %}" class="btn-quiet mx-auto flex">License &amp; Machine ID</a>
+</main>
+{% endblock %}

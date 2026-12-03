@@ -1,0 +1,20 @@
+{% extends 'staff_base.html' %}
+{% block title %}Stock history · {{ shop.name }}{% endblock %}
+{% block content %}
+<div class="flex h-full flex-col">
+  <div class="toolbar"><div class="wrap-wide space-y-3">
+    <div class="flex items-center justify-between gap-3"><div><h1 class="text-2xl">Stock history</h1><p class="text-sm text-ink-2">Every change, newest first. Entries can’t be edited.</p></div>
+      <a class="btn btn-secondary h-11" href="{% url 'inventory' %}">Back to stock</a></div>
+    <div class="flex flex-wrap gap-2">
+      <label class="relative block min-w-[12rem] flex-1"><span class="sr-only">Search history</span><svg class="ic pointer-events-none absolute left-3.5 top-3.5 text-ink-2"><use href="#i-search"/></svg>
+        <input id="h-q" name="q" type="search" value="{{ q }}" class="field !h-11 pl-10" placeholder="Material, person or note" autocomplete="off"
+               hx-get="{{ url }}" hx-trigger="input changed delay:250ms, search" hx-target="#hist-results" hx-include="#h-kind" hx-vals='{"page":1}'></label>
+      <select id="h-kind" name="kind" class="field !h-11 !w-auto" aria-label="Type" hx-get="{{ url }}" hx-trigger="change" hx-target="#hist-results" hx-include="#h-q" hx-vals='{"page":1}'>
+        <option value="">All types</option>{% for v, l in kinds %}<option value="{{ v }}" {% if v == kind %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    <input type="hidden" id="h-page" name="page" value="{{ page_obj.number }}">
+  </div></div>
+  <div class="scroll-area"><div id="hist-results" class="wrap-wide">{% include 'pos/_history_rows.html' %}</div></div>
+  {% include 'pos/_pager.html' with pager_id='hist-pager' target='#hist-results' include='#h-q,#h-kind' %}
+</div>
+{% endblock %}

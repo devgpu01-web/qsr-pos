@@ -1,0 +1,41 @@
+{% extends 'staff_base.html' %}
+{% load static %}
+{% block title %}Edit menu · {{ shop.name }}{% endblock %}
+{% block content %}
+{{ data|json_script:"mm-data" }}
+<div id="mm-root" class="flex h-full flex-col" data-item-url="{% url 'api_menu_item' %}" data-mod-url="{% url 'api_menu_modifier' %}" data-cat-url="{% url 'api_menu_category' %}">
+  <div class="toolbar"><div class="wrap-col space-y-3">
+    <div class="flex items-start justify-between gap-3"><div><h1 class="text-2xl">Edit menu</h1><p class="text-sm text-ink-2">Prices, items, categories and add-ons. Changes go live instantly.</p></div>
+      <button id="mm-new" type="button" class="btn btn-primary h-11 shrink-0"><svg class="ic"><use href="#i-plus"/></svg>New item</button></div>
+    <div class="flex gap-2">
+      <label class="relative block flex-1"><span class="sr-only">Search items</span><svg class="ic pointer-events-none absolute left-3.5 top-3.5 text-ink-2"><use href="#i-search"/></svg>
+        <input id="mm-q" type="search" class="field !h-11 pl-10" placeholder="Search items" autocomplete="off"></label>
+      <select id="mm-cat" class="field !h-11 !w-auto max-w-[9rem]" aria-label="Category"></select>
+    </div>
+    <div class="flex items-center justify-between gap-2"><div class="flex gap-2" role="tablist" aria-label="Visibility">
+      <button type="button" class="chip" data-show="all" aria-pressed="true">All</button><button type="button" class="chip" data-show="shown" aria-pressed="false">Shown</button><button type="button" class="chip" data-show="hidden" aria-pressed="false">Hidden</button></div>
+      <div class="flex gap-1"><button id="mm-cats" type="button" class="btn-quiet">Categories</button><button id="mm-addons" type="button" class="btn-quiet">Add-ons</button></div></div>
+  </div></div>
+  <div class="scroll-area"><div id="mm-list" class="wrap-col space-y-2.5 p-4"></div></div>
+  <div class="pager"><p id="mm-count" class="text-sm text-ink-2"></p><a class="text-sm font-medium text-accent" href="{% url 'menu' %}">Back to stock board</a></div>
+</div>
+
+<aside id="item-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="mi-title" aria-hidden="true">
+  <form id="item-form" class="space-y-4 p-5" autocomplete="off" novalidate>
+    <div class="flex items-start justify-between"><h2 id="mi-title" class="text-lg">Item</h2><button type="button" class="icon-btn" data-close-sheet="item-sheet" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div><label class="label" for="mi-name">Name</label><input id="mi-name" class="field" maxlength="60"></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="label" for="mi-price">Price (₹)</label><input id="mi-price" class="field" inputmode="decimal"></div>
+      <div><label class="label" for="mi-cat">Category</label><select id="mi-cat" class="field"></select></div></div>
+    <div class="seg !grid-cols-2" role="group" aria-label="Veg or non-veg"><button type="button" data-veg="1" aria-pressed="true">Veg</button><button type="button" data-veg="0" aria-pressed="false">Non-veg</button></div>
+    <div><p class="label">Add-ons offered with this item</p><div id="mi-mods" class="flex flex-wrap gap-2"></div></div>
+    <label class="flex min-h-[44px] items-center gap-2 text-[15px]"><input id="mi-active" type="checkbox" class="h-5 w-5 rounded"> Show on the counter and QR menu</label>
+    <p id="mi-error" class="text-sm text-bad" role="alert" hidden></p>
+    <button class="btn btn-primary h-14 w-full text-base" id="mi-save">Save item</button>
+  </form>
+</aside>
+<aside id="list-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="ls-title" aria-hidden="true">
+  <div class="flex items-start justify-between p-5 pb-2"><h2 id="ls-title" class="text-lg">List</h2><button type="button" class="icon-btn" data-close-sheet="list-sheet" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div id="ls-rows" class="space-y-3 overflow-y-auto p-5 pt-2"></div>
+</aside>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/menu-manage.js' %}" defer></script>{% endblock %}

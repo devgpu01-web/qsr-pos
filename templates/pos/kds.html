@@ -1,0 +1,14 @@
+{% extends 'staff_base.html' %}
+{% load static %}
+{% block title %}Kitchen · {{ shop.name }}{% endblock %}
+{% block content %}
+<div class="flex h-full flex-col">
+  <div class="shrink-0 px-3 pt-3 md:hidden"><div class="seg" id="kds-tabs" role="tablist" aria-label="Order stage">
+    <button type="button" data-tab="PENDING" aria-pressed="true">Pending <span data-tabcount="PENDING">0</span></button>
+    <button type="button" data-tab="PREPARING" aria-pressed="false">Preparing <span data-tabcount="PREPARING">0</span></button>
+    <button type="button" data-tab="READY" aria-pressed="false">Ready <span data-tabcount="READY">0</span></button></div></div>
+  <div id="kds-board" data-tab="PENDING" class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-3 p-3 md:grid-cols-3"
+       hx-get="{% url 'kds_board' %}" hx-trigger="every 5s" hx-swap="innerHTML" hx-sync="this:replace">{% include 'pos/_kds_board.html' %}</div>
+</div>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/kds.js' %}" defer></script>{% endblock %}

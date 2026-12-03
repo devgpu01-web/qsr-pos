@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Order status · {{ shop.name }}{% endblock %}
+{% block body %}
+<div id="tv" class="tv" data-fullscreen hx-get="{% url 'tv_board' %}" hx-trigger="every 5s" hx-swap="innerHTML">{% include 'pos/_tv_board.html' %}</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/tv.js' %}" defer></script>{% endblock %}

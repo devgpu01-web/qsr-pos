@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Offline{% endblock %}
+{% block body %}
+<main class="mx-auto flex min-h-[100dvh] max-w-sm flex-col justify-center px-5 text-center">
+  <h1 class="text-xl">You're offline</h1>
+  <p class="mt-2 text-ink-2">This screen hasn't been opened on this device yet. Reconnect once to save it — after that billing works without Wi-Fi.</p>
+  <a class="btn btn-primary mx-auto mt-6" href="/pos/">Try the counter</a>
+</main>
+{% endblock %}

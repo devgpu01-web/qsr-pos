@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Activate · {{ shop.name }}{% endblock %}
+{% block body %}
+<main class="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center gap-4 px-5 py-8">
+  <div class="flex items-center gap-3"><span class="logo-mark" aria-hidden="true"></span><h1 class="text-xl">Activate your POS</h1></div>
+  {% if status.kind == 'trial' %}<p class="rounded-xl bg-info-tint px-3 py-2 text-sm text-info">Free trial: {{ status.days_left }} day{{ status.days_left|pluralize }} left. <a class="underline" href="{% url 'home' %}">Continue trial</a></p>
+  {% elif not status.ok %}<p class="rounded-xl bg-bad-tint px-3 py-2 text-sm text-bad" role="alert">{{ status.message }}</p>{% elif status.kind == 'licensed' %}<p class="rounded-xl bg-ok-tint px-3 py-2 text-sm text-ok">This computer is licensed.</p>{% endif %}
+  <section class="card space-y-3 p-5">
+    <h2 class="text-base">1 · Send us this Machine ID</h2>
+    <p class="select-all rounded-xl bg-black/5 px-4 py-3 text-center text-2xl font-semibold tracking-wider" id="mid">{{ machine_id }}</p>
+    <button type="button" class="btn btn-secondary w-full" data-copy="{{ machine_id }}">Copy Machine ID</button>
+    <p class="text-sm text-ink-2">Your license is locked to this computer. Send the ID to the person who sold you the software.</p>
+  </section>
+  <form method="post" class="card space-y-3 p-5">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <h2 class="text-base">2 · Paste your license key</h2>
+    <textarea name="license" rows="4" class="w-full rounded-xl border border-hair bg-white p-3.5 text-[15px] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25" placeholder="QSR1.…" spellcheck="false" autocomplete="off" required></textarea>
+    {% if error %}<p class="text-sm text-bad" role="alert">{{ error }}</p>{% endif %}
+    <button class="btn btn-primary w-full">Activate</button>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+node_modules/
+db.sqlite3*
+.dev_secret_key
+.django_cache/
+staticfiles/
+__pycache__/
+*.pyc
+.env
+dist/
+build/
+.ci-data/
+.venv/
+.venv/

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="mx-auto flex min-h-[100dvh] max-w-sm flex-col justify-center px-5 text-center">
+  <h1 class="text-xl">Not part of your plan</h1>
+  <p class="mt-2 text-ink-2">{% if feature == 'inventory' %}Raw-material inventory{% else %}The QR customer menu{% endif %} isn’t included in this license. Ask your vendor to upgrade it.</p>
+  <a class="btn btn-primary mx-auto mt-6" href="{% url 'home' %}">Back</a>
+</main>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}app-shell{% endblock %}
+{% block body %}
+<header class="glass relative z-30 shrink-0 border-b border-hair" style="padding-top:env(safe-area-inset-top,0px)">
+  <div class="flex h-14 items-center gap-3 px-4">
+    <a href="{% url 'home' %}" class="flex min-h-[44px] items-center gap-2 font-semibold tracking-tight">
+      <span class="logo-mark" aria-hidden="true"></span><span class="max-w-[9rem] truncate md:max-w-none">{{ shop.name }}</span>
+    </a>
+    <nav class="ml-4 hidden gap-1 md:flex" aria-label="Primary">
+      {% for n in nav_items %}<a href="{% url n.name %}" class="nav-link {% if n.active %}is-active{% endif %}" {% if n.active %}aria-current="page"{% endif %}>{{ n.label }}</a>{% endfor %}
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <span id="sync-pill" class="pill pill-ok" role="status">Online • Synced</span>
+      <form method="post" action="{% url 'logout' %}" id="logout-form">{% csrf_token %}
+        <button class="icon-btn" aria-label="Sign out {{ request.user.username }}" title="Sign out {{ request.user.username }}"><svg class="ic"><use href="#i-logout"/></svg></button>
+      </form>
+    </div>
+  </div>
+</header>
+{% if license.banner %}<div class="shrink-0 bg-warn-tint px-4 py-2 text-center text-sm font-medium text-warn" role="status">{{ license.banner }}{% if request.user.is_owner %} · <a class="underline" href="{% url 'system' %}">Activate / renew</a>{% endif %}</div>{% endif %}
+<main id="main" class="min-h-0 flex-1 overflow-hidden">{% block content %}{% endblock %}</main>
+<nav class="bottom-nav md:hidden" aria-label="Primary">
+  {% for n in nav_items %}<a href="{% url n.name %}" class="bn-item {% if n.active %}is-active{% endif %}" {% if n.active %}aria-current="page"{% endif %}><svg class="ic"><use href="#{{ n.icon }}"/></svg><span>{{ n.label }}</span></a>{% endfor %}
+</nav>
+{% include 'pos/_receipt_sheet.html' %}
+{% include 'pos/_pin_sheet.html' %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/offline-sync.js' %}" defer></script>
+<script src="{% static 'js/printer.js' %}" defer></script>
+{% block page_scripts %}{% endblock %}
+{% endblock %}

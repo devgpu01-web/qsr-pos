@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.token_number }} · {{ shop.name }}{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-sm px-5 py-8" style="padding-top:calc(2rem + env(safe-area-inset-top,0px))">
+  <div class="mb-6 flex items-center justify-center gap-2"><span class="logo-mark" aria-hidden="true"></span><h1 class="text-lg">{{ shop.name }}</h1></div>
+  <div id="track" hx-get="{% url 'qr_track_status' order.public_id %}" hx-trigger="every 5s" hx-swap="innerHTML">{% include 'order/_track_status.html' %}</div>
+  <a href="{% url 'qr_menu' %}" class="btn-quiet mx-auto mt-6 flex">Order something else</a>
+</main>
+{% endblock %}

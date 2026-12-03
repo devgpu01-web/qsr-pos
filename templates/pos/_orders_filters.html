@@ -1,0 +1,3 @@
+<div id="order-filters" class="flex gap-2 overflow-x-auto" role="tablist" aria-label="Filter orders"{% if oob %} hx-swap-oob="true"{% endif %}>
+  {% for key, label, n in filter_chips %}<button type="button" class="chip" data-f="{{ key }}" aria-pressed="{% if f == key %}true{% else %}false{% endif %}">{{ label }}<span class="ml-1.5 opacity-60">{{ n }}</span></button>{% endfor %}
+</div>

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block body %}
+<main class="mx-auto flex min-h-[100dvh] max-w-sm flex-col justify-center px-5 text-center">
+  <h1 class="text-xl">{% if csrf %}Session expired{% else %}Not allowed{% endif %}</h1>
+  <p class="mt-2 text-ink-2">{% if csrf %}Reload the page and sign in again.{% else %}Your role can't open this screen. Ask the owner if you need access.{% endif %}</p>
+  <a class="btn btn-primary mx-auto mt-6" href="{% url 'home' %}">Go to my screen</a>
+</main>
+{% endblock %}

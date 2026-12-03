@@ -1,0 +1,25 @@
+<aside id="receipt-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="rc-token" aria-hidden="true">
+  <div class="px-5 pb-3 pt-6 text-center">
+    <p id="rc-status" class="text-sm text-ink-2">Order placed</p>
+    <p id="rc-token" class="text-5xl font-semibold tracking-tight">#101</p>
+    <p id="rc-total" class="mt-1 text-lg font-medium"></p>
+    <p id="rc-note" class="mt-1 text-sm text-ink-2"></p>
+  </div>
+  <div class="space-y-3 px-5 pb-5">
+    <div class="grid grid-cols-2 gap-2">
+      <button id="rc-bt" type="button" class="btn btn-secondary"><svg class="ic"><use href="#i-printer"/></svg>Bluetooth print</button>
+      <button id="rc-browser" type="button" class="btn btn-secondary">Browser print</button>
+    </div>
+    <div class="flex gap-2">
+      <input id="rc-phone" class="field" inputmode="numeric" maxlength="14" placeholder="WhatsApp number" aria-label="WhatsApp number">
+      <a id="rc-wa" class="btn btn-ok shrink-0" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-chat"/></svg>Send</a>
+    </div>
+    <div class="flex items-center justify-between text-sm text-ink-2">
+      <span id="rc-printer">Printer: not connected</span>
+      <label class="flex items-center gap-2">Paper
+        <select id="rc-cols" class="h-11 rounded-lg border border-hair bg-white px-2"><option value="32">58 mm</option><option value="48">80 mm</option></select>
+      </label>
+    </div>
+    <button type="button" class="btn btn-primary w-full" data-close-sheet="receipt-sheet">Done</button>
+  </div>
+</aside>

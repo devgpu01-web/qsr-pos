@@ -1,0 +1,102 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, e.g. 1.0.0"
+        required: true
+        default: "1.0.0"
+  push:
+    tags: ["v*"]          # git tag v1.0.1 && git push origin v1.0.1  -> builds AND publishes a Release
+
+permissions:
+  contents: write         # lets the job attach the .exe to a GitHub Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      QSR_DATA_DIR: ${{ github.workspace }}\.ci-data
+      DJANGO_SECRET_KEY: ci-build-only-key
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Work out the version
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then V="${GITHUB_REF_NAME#v}"; else V="${{ github.event.inputs.version }}"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "Building version $V"
+
+      - name: Refuse to build an UNLICENSED product
+        shell: bash
+        run: |
+          grep -Eq 'PUBLIC_KEY_B64 = "[A-Za-z0-9+/=]{40,}"' pos/license_pubkey.py || {
+            echo "::error::pos/license_pubkey.py has no public key. Run 'python vendor.py init --app <this folder>' and commit the change."
+            exit 1; }
+
+      - name: Stamp version and build date
+        shell: bash
+        run: |
+          printf 'VERSION = "%s"\nRELEASED = "%s"\n' "$VERSION" "$(date -u +%F)" > config/version.py
+          cat config/version.py
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run the test-suite
+        run: python manage.py test
+
+      - name: Collect static files
+        env:
+          DJANGO_DEBUG: "0"
+          DJANGO_SSL_REDIRECT: "0"
+        run: python manage.py collectstatic --noinput
+
+      - name: Build QSR-POS.exe
+        run: pyinstaller qsr_pos.spec --noconfirm --clean
+
+      - name: Smoke-test the .exe
+        shell: pwsh
+        run: |
+          $env:QSR_DATA_DIR = "$env:RUNNER_TEMP\qsr-smoke"
+          $id = (& .\dist\QSR-POS.exe --machine-id | Out-String).Trim()
+          Write-Host "Machine ID on this runner: $id"
+          if ($id -notmatch '^[0-9A-F]{4}(-[0-9A-F]{4}){3}$') { throw "Bad machine id: $id" }
+          $p = Start-Process -FilePath .\dist\QSR-POS.exe -ArgumentList "--no-browser","--port","8765" -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP\smoke.log"
+          $ok = $false
+          for ($i = 0; $i -lt 40; $i++) {
+            Start-Sleep -Seconds 3
+            try { $r = Invoke-WebRequest http://localhost:8765/setup/ -UseBasicParsing -TimeoutSec 5; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch {}
+          }
+          Get-Content "$env:RUNNER_TEMP\smoke.log" -ErrorAction SilentlyContinue
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "The .exe did not start" }
+
+      - name: Checksum
+        shell: pwsh
+        run: (Get-FileHash dist\QSR-POS.exe -Algorithm SHA256).Hash | Out-File -Encoding ascii dist\QSR-POS.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QSR-POS-${{ env.VERSION }}-windows
+          path: |
+            dist/QSR-POS.exe
+            dist/QSR-POS.exe.sha256
+          retention-days: 90
+
+      - name: Publish GitHub Release (tags only)
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/QSR-POS.exe
+            dist/QSR-POS.exe.sha256

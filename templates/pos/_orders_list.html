@@ -1,0 +1,25 @@
+{% load money %}
+{% for o in orders %}
+<article class="card p-4" data-order data-id="{{ o.pk }}" data-token="{{ o.token_number }}" data-total="{{ o.total }}">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <div class="flex flex-wrap items-center gap-2"><span class="text-2xl font-semibold tracking-tight">#{{ o.token_number }}</span>
+        <span class="pill {% if o.status == 'READY' %}pill-ok{% elif o.status == 'PREPARING' %}pill-warn{% elif o.status == 'PENDING' %}pill-info{% elif o.status == 'CANCELLED' %}pill-bad{% else %}pill-mute{% endif %}">{{ o.get_status_display }}</span>
+        <span class="pill {% if o.payment_status == 'PAID' %}pill-ok{% else %}pill-bad{% endif %}">{{ o.get_payment_status_display }}</span>
+        {% if o.source == 'QR' %}<span class="pill pill-info">QR</span>{% endif %}</div>
+      <p class="mt-1 text-sm text-ink-2">{{ o.created_at|time:"H:i" }} · {% for it in o.items.all %}{{ it.qty }}× {{ it.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    </div>
+    <p class="text-xl font-semibold">{{ o.total|inr }}</p>
+  </div>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <button type="button" class="btn btn-secondary h-11" data-act="receipt"><svg class="ic"><use href="#i-printer"/></svg>Receipt</button>
+    {% if o.wa_ready %}<a class="btn btn-ok h-11" href="{{ o.wa_ready }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>Ready alert</a>
+    {% elif o.wa_confirm and o.status != 'CANCELLED' %}<a class="btn btn-ok h-11" href="{{ o.wa_confirm }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>Confirm</a>{% endif %}
+    {% if o.payment_status == 'UNPAID' and o.status != 'CANCELLED' %}<button type="button" class="btn btn-primary h-11" data-act="pay">Take payment</button>{% endif %}
+    {% if o.status != 'CANCELLED' %}<button type="button" class="btn btn-bad h-11" data-act="cancel"><svg class="ic"><use href="#i-lock"/></svg>{% if o.payment_status == 'PAID' %}Void bill{% else %}Cancel KOT{% endif %}</button>{% endif %}
+  </div>
+  {% if o.status == 'CANCELLED' and o.cancel_reason %}<p class="mt-2 text-sm text-bad">Cancelled: {{ o.cancel_reason }}</p>{% endif %}
+</article>
+{% empty %}<p class="py-16 text-center text-ink-2">{% if q or f != 'all' %}No orders match these filters.{% else %}No orders yet today.{% endif %}</p>{% endfor %}
+{% if oob %}{% include 'pos/_orders_filters.html' %}{% include 'pos/_pager.html' with pager_id='orders-pager' url=orders_url target='#orders-list' include='#order-search,#order-f' %}
+<input type="hidden" id="order-page" name="page" value="{{ page_obj.number }}" hx-swap-oob="true">{% endif %}

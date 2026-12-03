@@ -1,0 +1,62 @@
+{% extends 'staff_base.html' %}
+{% load static %}
+{% block title %}Counter · {{ shop.name }}{% endblock %}
+{% block content %}
+{{ catalog|json_script:"catalog-data" }}
+<div id="pos-root" class="h-full md:grid md:grid-cols-[65fr_35fr]"
+     data-owner="{% if request.user.is_owner %}1{% else %}0{% endif %}" data-order-url="{% url 'api_order' %}"
+     data-stock-url="{% url 'api_stock' 0 %}" data-catalog-url="{% url 'api_catalog' %}">
+  <section class="flex h-full min-h-0 flex-col" aria-label="Menu">
+    <div class="shrink-0 px-4 pt-3 md:px-5"><label class="relative block"><span class="sr-only">Search menu</span>
+      <svg class="ic pointer-events-none absolute left-3.5 top-3.5 text-ink-2"><use href="#i-search"/></svg>
+      <input id="menu-search" type="search" class="field !h-11 pl-10" placeholder="Search menu" autocomplete="off"></label></div>
+    <div class="flex shrink-0 items-center gap-2 px-4 pb-2 pt-2 md:px-5">
+      <div id="cat-pills" class="flex flex-1 gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Categories"></div>
+      <button id="stock-mode" type="button" class="chip shrink-0" aria-pressed="false" title="Tap items to mark them out of stock">Out of stock</button>
+    </div>
+    <div id="menu-grid" class="grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-y-auto overscroll-contain px-4 pb-24 pt-1 sm:grid-cols-3 md:px-5 md:pb-6 xl:grid-cols-4"></div>
+  </section>
+
+  <aside id="cart" class="sheet cart-panel md:border-l md:border-hair" aria-label="Current order">
+    <div class="flex h-14 flex-none items-center justify-between border-b border-hair px-4">
+      <h2 class="text-[17px]">Order</h2>
+      <div class="flex items-center"><button id="cart-clear" type="button" class="btn-quiet">Clear</button>
+        <button type="button" class="icon-btn md:hidden" data-close-sheet="cart" aria-label="Close order"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    </div>
+    <div id="cart-lines" class="min-h-[120px] flex-1 overflow-y-auto px-4 py-1"></div>
+    <div class="flex-none space-y-3 border-t border-hair bg-white p-4">
+      <dl class="space-y-1 text-[15px]">
+        <div class="flex justify-between text-ink-2"><dt>Subtotal</dt><dd id="t-sub">₹0</dd></div>
+        <div id="t-disc-row" class="flex justify-between text-bad" hidden><dt>Discount <button id="disc-remove" type="button" class="underline">remove</button></dt><dd id="t-disc"></dd></div>
+        <div class="flex justify-between text-ink-2"><dt>GST <span id="t-rate"></span></dt><dd id="t-tax">₹0</dd></div>
+        <div class="flex items-baseline justify-between pt-1 text-xl font-semibold"><dt>Total</dt><dd id="t-total">₹0</dd></div>
+      </dl>
+      <div class="seg" role="group" aria-label="Payment method">
+        <button type="button" data-pay="CASH" aria-pressed="true">Cash</button>
+        <button type="button" data-pay="UPI" aria-pressed="false">UPI</button>
+        <button type="button" data-pay="SPLIT" aria-pressed="false">Split</button>
+      </div>
+      <div id="cash-box" class="space-y-2">
+        <div id="cash-chips" class="flex flex-wrap gap-2" aria-label="Cash received"></div>
+        <p id="change-due" class="flex items-center justify-between rounded-xl bg-ok-tint px-3.5 py-2.5 text-[15px] font-semibold text-ok" hidden><span>Change to return</span><span id="change-amt"></span></p>
+      </div>
+      <div id="split-box" class="grid grid-cols-2 gap-2" hidden>
+        <div><label class="label" for="split-cash">Cash (₹)</label><input id="split-cash" class="field" inputmode="decimal"></div>
+        <div><label class="label">UPI (₹)</label><div id="split-upi" class="flex h-12 items-center rounded-xl bg-black/5 px-3.5 font-medium">₹0</div></div>
+      </div>
+      <details class="text-sm"><summary class="flex min-h-[44px] cursor-pointer items-center text-ink-2">Customer WhatsApp (optional)</summary>
+        <div class="space-y-2 pb-1"><input id="cust-phone" class="field" inputmode="numeric" maxlength="14" placeholder="10-digit mobile" aria-label="Customer WhatsApp number">
+          <label class="flex min-h-[44px] items-center gap-2 text-ink-2"><input id="cust-optin" type="checkbox" class="h-5 w-5 rounded"> Customer agreed to weekend offers</label></div>
+      </details>
+      <div class="grid grid-cols-[auto_1fr] gap-2">
+        <button id="btn-discount" type="button" class="btn btn-secondary" disabled><svg class="ic"><use href="#i-lock"/></svg>Discount</button>
+        <button id="btn-charge" type="button" class="btn btn-primary h-14 text-base" disabled>Charge ₹0</button>
+      </div>
+    </div>
+  </aside>
+</div>
+<button id="cart-bar" type="button" class="cart-bar md:hidden" data-open-sheet="cart" hidden><span id="cart-bar-l">View order</span><span id="cart-bar-r"></span></button>
+
+<aside id="mod-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="mod-title" aria-hidden="true"></aside>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/pos.js' %}" defer></script>{% endblock %}

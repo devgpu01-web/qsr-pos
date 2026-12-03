@@ -1,0 +1,6 @@
+<div id="{{ pager_id }}" class="pager"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <p class="text-sm text-ink-2">{% if page_obj.paginator.count %}{{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}{% else %}No results{% endif %}</p>
+  <div class="flex items-center gap-2"><span class="text-sm text-ink-2">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    <button type="button" class="btn btn-secondary h-11" {% if page_obj.has_previous %}hx-get="{{ url }}" hx-vals='{"page": {{ page_obj.previous_page_number }}}' hx-include="{{ include }}" hx-target="{{ target }}"{% else %}disabled{% endif %}>Prev</button>
+    <button type="button" class="btn btn-secondary h-11" {% if page_obj.has_next %}hx-get="{{ url }}" hx-vals='{"page": {{ page_obj.next_page_number }}}' hx-include="{{ include }}" hx-target="{{ target }}"{% else %}disabled{% endif %}>Next</button></div>
+</div>

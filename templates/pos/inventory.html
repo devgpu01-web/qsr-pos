@@ -1,0 +1,61 @@
+{% extends 'staff_base.html' %}
+{% load static %}
+{% block title %}Stock · {{ shop.name }}{% endblock %}
+{% block content %}
+{{ materials|json_script:"materials-data" }}
+<div id="inv-root" class="flex h-full flex-col" data-owner="{% if request.user.is_owner %}1{% else %}0{% endif %}"
+     data-move-url="{% url 'api_stock_move' 0 %}" data-material-url="{% url 'api_material' %}">
+  <div class="toolbar"><div class="wrap-col space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div><h1 class="text-2xl">Raw materials</h1><p class="text-sm text-ink-2">Sales deduct ingredients automatically.</p></div>
+      <div class="flex gap-2">
+        <a class="btn btn-secondary h-11" href="{% url 'inventory_history' %}">History</a>
+        {% if request.user.is_owner %}<a class="btn btn-secondary h-11" href="{% url 'recipes' %}">Recipes</a>
+        <button id="new-material" type="button" class="btn btn-primary h-11"><svg class="ic"><use href="#i-plus"/></svg>New</button>{% endif %}</div>
+    </div>
+    <div class="flex gap-2" id="inv-stats" role="tablist" aria-label="Filter by level">
+      <button type="button" class="chip" data-stat="all" aria-pressed="true">All <span class="ml-1.5 opacity-60" id="n-all">0</span></button>
+      <button type="button" class="chip" data-stat="out" aria-pressed="false">Out <span class="ml-1.5 opacity-60" id="n-out">0</span></button>
+      <button type="button" class="chip" data-stat="low" aria-pressed="false">Running low <span class="ml-1.5 opacity-60" id="n-low">0</span></button>
+    </div>
+    <label class="relative block"><span class="sr-only">Search materials</span><svg class="ic pointer-events-none absolute left-3.5 top-3.5 text-ink-2"><use href="#i-search"/></svg>
+      <input id="inv-search" type="search" class="field !h-11 pl-10" placeholder="Search materials" autocomplete="off"></label>
+  </div></div>
+  <div class="scroll-area"><div id="inv-list" class="wrap-col space-y-2.5 p-4"></div></div>
+  <div class="pager"><p id="inv-count" class="text-sm text-ink-2"></p><p class="text-sm text-ink-2">Out and low items first</p></div>
+</div>
+
+<aside id="move-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="mv-title" aria-hidden="true">
+  <form id="move-form" class="space-y-4 p-5" autocomplete="off" novalidate>
+    <div class="flex items-start justify-between gap-3"><div><h2 id="mv-title" class="text-lg">Material</h2><p id="mv-now" class="text-sm text-ink-2"></p></div>
+      <button type="button" class="icon-btn" data-close-sheet="move-sheet" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="seg" role="group" aria-label="Action"><button type="button" data-mode="purchase" aria-pressed="true">Received</button><button type="button" data-mode="waste" aria-pressed="false">Waste</button><button type="button" data-mode="adjust" aria-pressed="false">Count</button></div>
+    <div><label class="label" for="mv-qty" id="mv-qty-label">Quantity received</label>
+      <div class="flex gap-2"><input id="mv-qty" class="field" inputmode="decimal" placeholder="0"><select id="mv-unit" class="field !w-28" aria-label="Unit"></select></div>
+      <div id="mv-presets" class="mt-2 flex flex-wrap gap-2"></div></div>
+    <div><label class="label" for="mv-note" id="mv-note-label">Note (optional)</label><input id="mv-note" class="field" maxlength="120" placeholder="e.g. Delivery from Sharma Traders"></div>
+    <div id="mv-pin-wrap" hidden><label class="label" for="mv-pin">Owner PIN</label><input id="mv-pin" class="field text-center text-xl tracking-[0.6em]" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••"></div>
+    <p id="mv-error" class="text-sm text-bad" role="alert" hidden></p>
+    <button id="mv-submit" class="btn btn-primary h-14 w-full text-base">Add stock</button>
+  </form>
+</aside>
+
+{% if request.user.is_owner %}
+<aside id="mat-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="mat-title" aria-hidden="true">
+  <form id="mat-form" class="space-y-4 p-5" autocomplete="off" novalidate>
+    <div class="flex items-start justify-between gap-3"><h2 id="mat-title" class="text-lg">New material</h2>
+      <button type="button" class="icon-btn" data-close-sheet="mat-sheet" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div><label class="label" for="mat-name">Name</label><input id="mat-name" class="field" maxlength="60" placeholder="e.g. Burger buns"></div>
+    <div id="mat-unit-wrap"><label class="label" for="mat-unit">Counted in</label>
+      <select id="mat-unit" class="field"><option value="pcs">Pieces (buns, bottles, eggs)</option><option value="g">Weight (grams / kg)</option><option value="ml">Liquid (ml / litres)</option></select></div>
+    <div id="mat-mult-wrap" hidden><label class="label" for="mat-mult">Enter quantities in</label><select id="mat-mult" class="field"></select></div>
+    <div class="grid grid-cols-2 gap-3"><div><label class="label" for="mat-low">Alert me below</label><input id="mat-low" class="field" inputmode="decimal" placeholder="0"></div>
+      <div id="mat-open-wrap"><label class="label" for="mat-open">Opening stock</label><input id="mat-open" class="field" inputmode="decimal" placeholder="0"></div></div>
+    <p id="mat-error" class="text-sm text-bad" role="alert" hidden></p>
+    <div class="grid gap-2"><button class="btn btn-primary h-14 text-base" id="mat-submit">Save material</button>
+      <button type="button" id="mat-archive" class="btn btn-bad" hidden>Archive material</button></div>
+  </form>
+</aside>
+{% endif %}
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/inventory.js' %}" defer></script>{% endblock %}

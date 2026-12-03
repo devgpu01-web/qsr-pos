@@ -1,0 +1,16 @@
+<table class="data-table">
+  <thead><tr><th>When</th><th>Material</th><th>Type</th><th class="num">Change</th><th class="num">Balance</th><th>By</th><th>Note</th></tr></thead>
+  <tbody>
+    {% for m in page_obj.object_list %}<tr>
+      <td class="whitespace-nowrap text-ink-2">{{ m.created_at|date:"d M, H:i" }}</td>
+      <td class="font-medium">{{ m.material.name }}</td>
+      <td><span class="pill {% if m.kind == 'PURCHASE' or m.kind == 'REVERSAL' %}pill-ok{% elif m.kind == 'SALE' %}pill-info{% else %}pill-warn{% endif %}">{{ m.get_kind_display }}</span></td>
+      <td class="num font-semibold {% if m.qty < 0 %}text-bad{% else %}text-ok{% endif %}">{% if m.qty > 0 %}+{% endif %}{{ m.qty|floatformat:"-2" }} {{ m.material.unit }}</td>
+      <td class="num">{{ m.balance_after|floatformat:"-2" }}</td>
+      <td class="text-ink-2">{{ m.username|default:"—" }}</td>
+      <td class="text-ink-2">{{ m.note|default:"—" }}</td></tr>
+    {% empty %}<tr><td colspan="7" class="!py-16 text-center text-ink-2">No stock movements match.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if oob %}{% include 'pos/_pager.html' with pager_id='hist-pager' target='#hist-results' include='#h-q,#h-kind' %}
+<input type="hidden" id="h-page" name="page" value="{{ page_obj.number }}" hx-swap-oob="true">{% endif %}

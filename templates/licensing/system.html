@@ -1,0 +1,26 @@
+{% extends 'staff_base.html' %}
+{% block title %}System · {{ shop.name }}{% endblock %}
+{% block content %}
+<div class="flex h-full flex-col">
+  <div class="toolbar"><div class="wrap-col"><h1 class="text-2xl">System</h1><p class="text-sm text-ink-2">License, backups and updates</p></div></div>
+  <div class="scroll-area"><div class="wrap-col space-y-4 p-4">
+    <section class="card space-y-3 p-4"><div class="flex items-center justify-between"><h2 class="text-base">License</h2>
+      <span class="pill {% if status.kind == 'licensed' %}pill-ok{% elif status.kind == 'trial' or status.kind == 'dev' %}pill-info{% else %}pill-bad{% endif %}">{% if status.kind == 'licensed' %}Active{% elif status.kind == 'trial' %}Trial · {{ status.days_left }}d left{% elif status.kind == 'dev' %}Development build{% else %}Not active{% endif %}</span></div>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+        {% if status.kind == 'licensed' %}<dt class="text-ink-2">Licensed to</dt><dd>{{ p.customer }}{% if p.shop %} · {{ p.shop }}{% endif %}</dd>
+        <dt class="text-ink-2">Edition</dt><dd>{{ p.edition|default:"Standard"|title }}</dd>
+        <dt class="text-ink-2">Valid until</dt><dd>{{ p.expires|default:"Perpetual" }}</dd>
+        <dt class="text-ink-2">Updates until</dt><dd>{{ p.updates_until|default:"Included" }}</dd>{% endif %}
+        <dt class="text-ink-2">Machine ID</dt><dd class="flex items-center gap-2 font-medium">{{ machine_id }} <button type="button" class="btn-quiet !h-9" data-copy="{{ machine_id }}">Copy</button></dd>
+        <dt class="text-ink-2">Version</dt><dd>{{ version }} <span class="text-ink-2">({{ released }})</span></dd></dl>
+      <form method="post" action="{% url 'activate' %}" class="space-y-2 border-t border-hair pt-3">{% csrf_token %}<input type="hidden" name="next" value="system">
+        <label class="label" for="lic">Activate or renew — paste a new key</label>
+        <textarea id="lic" name="license" rows="3" class="w-full rounded-xl border border-hair bg-white p-3 text-sm focus:border-accent focus:outline-none" placeholder="QSR1.…" spellcheck="false"></textarea>
+        <button class="btn btn-primary h-11">Apply key</button></form></section>
+    <section class="card space-y-2 p-4"><h2 class="text-base">Backup</h2><p class="text-sm text-ink-2">A full copy of all orders, menu, stock and settings. Keep one on a USB drive weekly. Automatic copies are also made each time the app starts.</p>
+      <form method="post" action="{% url 'backup_download' %}">{% csrf_token %}<button class="btn btn-secondary h-11">Download backup</button></form></section>
+    <section class="card space-y-2 p-4"><h2 class="text-base">Install an update</h2><p class="text-sm text-ink-2">Close the app, then run this once with the update file you received (the app backs itself up first):</p>
+      <p class="select-all rounded-xl bg-black/5 p-3 text-sm font-medium">python manage.py apply_update qsr-update.qsrupdate</p></section>
+  </div></div>
+</div>
+{% endblock %}

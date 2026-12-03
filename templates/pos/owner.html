@@ -1,0 +1,56 @@
+{% extends 'staff_base.html' %}
+{% load money static %}
+{% block title %}Owner · {{ shop.name }}{% endblock %}
+{% block content %}
+<div class="flex h-full flex-col">
+<div class="toolbar"><div class="wrap-wide flex flex-wrap items-center justify-between gap-2"><div><h1 class="text-2xl">Today</h1><p class="text-sm text-ink-2">{% now "l, j F" %}</p></div>
+  <div class="flex gap-2"><a class="btn btn-secondary h-11" href="{% url 'inventory' %}"><svg class="ic"><use href="#i-box"/></svg>Stock</a><a class="btn btn-secondary h-11" href="{% url 'menu_manage' %}">Edit menu</a><a class="btn btn-secondary h-11" href="{% url 'system' %}">System</a><a class="btn btn-secondary h-11" href="{% url 'recipes' %}">Recipes</a><a class="btn btn-secondary h-11" href="{% url 'inventory_history' %}">History</a></div></div></div>
+<div class="scroll-area"><div class="wrap-wide space-y-4 p-4">
+  {% if low_stock %}<a href="{% url 'inventory' %}" class="card flex items-center gap-3 border-warn p-4"><span class="pill pill-warn">Restock</span>
+    <p class="min-w-0 flex-1 truncate text-sm">{% for m in low_stock %}<span class="font-medium">{{ m.name }}</span> <span class="text-ink-2">({{ m.text }})</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p><span class="text-sm font-medium text-accent">Open</span></a>{% endif %}
+  <section class="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Summary">
+    <div class="card p-4 md:col-span-2"><p class="text-sm text-ink-2">Today's sales</p><p class="mt-1 text-4xl font-semibold tracking-tight">{{ sales|inr }}</p><p class="mt-1 text-sm text-ink-2">{{ bills }} paid bill{{ bills|pluralize }} · avg {{ avg|inr }}</p></div>
+    <div class="card p-4"><p class="text-sm text-ink-2">Cash in drawer</p><p class="mt-1 text-2xl font-semibold">{{ cash|inr }}</p><p class="mt-1 text-sm text-ink-2">Count this at shift end</p></div>
+    <div class="card p-4"><p class="text-sm text-ink-2">Awaiting payment</p><p class="mt-1 text-2xl font-semibold">{{ unpaid|inr }}</p><p class="mt-1 text-sm text-ink-2">{{ cancelled_today }} cancelled today</p></div>
+  </section>
+
+  <section class="card p-4" aria-label="Cash versus UPI">
+    <div class="flex items-baseline justify-between"><h2 class="text-base">Cash vs UPI</h2><p class="text-sm text-ink-2">{{ cash|inr }} cash · {{ upi|inr }} UPI</p></div>
+    <svg viewBox="0 0 600 14" class="mt-3 h-3.5 w-full" role="img" aria-label="Cash versus UPI share" preserveAspectRatio="none">
+      <rect width="600" height="14" rx="7" fill="#DBEAFE"/>
+      {% if cash or upi %}<rect width="{% widthratio cash_pct 100 600 %}" height="14" rx="7" fill="#1D1D1F"/>{% endif %}
+    </svg>
+    <p class="mt-2 text-xs text-ink-2">Dark = cash ({{ cash_pct }}%), light blue = UPI</p>
+  </section>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="card p-4"><h2 class="text-base">Peak hours</h2><p class="mb-3 text-sm text-ink-2">Orders per hour</p>
+      <div class="overflow-x-auto"><svg viewBox="-4 -16 {{ hours.width|add:8 }} {{ hours.base|add:38 }}" class="min-w-[420px] w-full" role="img" aria-label="Orders per hour">
+        {% for b in hours.bars %}
+        <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="5" class="{% if b.peak %}fill-accent{% else %}fill-ink{% endif %}" opacity="{% if b.count %}1{% else %}0.08{% endif %}"/>
+        {% if b.count %}<text x="{{ b.cx }}" y="{{ b.y|add:'-5' }}" text-anchor="middle" font-size="11" class="fill-ink-2">{{ b.count }}</text>{% endif %}
+        <text x="{{ b.cx }}" y="{{ hours.base|add:16 }}" text-anchor="middle" font-size="11" class="fill-ink-2">{{ b.label }}</text>
+        {% endfor %}</svg></div></section>
+    <section class="card p-4"><h2 class="text-base">Top-selling items</h2><p class="mb-3 text-sm text-ink-2">Units sold today</p>
+      {% for t in top %}<div class="flex items-center gap-3 py-1.5"><p class="w-36 flex-none truncate text-sm">{{ t.name }}</p>
+        <svg viewBox="0 0 220 12" class="h-3 flex-1" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ t.w }}" height="12" rx="6" class="fill-ink"/></svg><p class="w-8 text-right text-sm font-semibold">{{ t.q }}</p></div>
+      {% empty %}<p class="py-6 text-center text-sm text-ink-2">Sales appear here after the first bill.</p>{% endfor %}</section>
+  </div>
+
+  <section class="card flex flex-col p-4" aria-label="Audit alerts"><div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-base">Audit log alerts</h2><p class="text-sm text-ink-2">Entries can’t be edited or deleted.</p></div>
+    <div id="audit-filters" class="flex gap-2 overflow-x-auto" role="tablist" aria-label="Filter alerts"><button type="button" class="chip !min-h-[40px]" data-g="all" aria-pressed="true">All</button><button type="button" class="chip !min-h-[40px]" data-g="DISCOUNT" aria-pressed="false">Discounts</button><button type="button" class="chip !min-h-[40px]" data-g="CANCEL" aria-pressed="false">Cancels</button><button type="button" class="chip !min-h-[40px]" data-g="STOCK_ADJ" aria-pressed="false">Stock</button><button type="button" class="chip !min-h-[40px]" data-g="PIN_FAIL" aria-pressed="false">PIN</button></div></div>
+    <ul class="mt-2 max-h-80 divide-y divide-hair overflow-y-auto overscroll-contain" id="audit-list">
+      {% for a in alerts %}<li data-g="{% if a.action == 'KOT_CANCEL' or a.action == 'BILL_EDIT' %}CANCEL{% else %}{{ a.action }}{% endif %}" class="flex items-start gap-3 py-2.5"><span class="pill {% if a.action == 'DISCOUNT' %}pill-warn{% else %}pill-bad{% endif %} mt-0.5 shrink-0">{{ a.get_action_display }}</span>
+        <div class="min-w-0 text-sm"><p><span class="font-medium">{{ a.username }}</span>{% if a.token_number %} · #{{ a.token_number }}{% endif %}{% if a.old_value or a.new_value %} · <span class="text-ink-2">{{ a.old_value }} → {{ a.new_value }}</span>{% endif %}</p>
+          <p class="text-ink-2">{{ a.reason }} · {{ a.timestamp|date:"d M, H:i" }}</p></div></li>
+      {% empty %}<li class="py-6 text-center text-sm text-ink-2">Nothing suspicious. Alerts show up here the moment they happen.</li>{% endfor %}
+    </ul><p id="audit-none" class="py-6 text-center text-sm text-ink-2" hidden>No alerts of this type.</p></section>
+
+  <section class="card p-4"><div class="flex items-baseline justify-between"><h2 class="text-base">Weekend combo broadcast</h2><p class="text-sm text-ink-2">{{ optin_count }} opted-in customer{{ optin_count|pluralize }}</p></div>
+    <p class="mt-1 rounded-xl bg-black/5 p-3 text-sm">{{ broadcast_text }}</p>
+    <div class="mt-3 flex flex-wrap gap-2">{% for b in broadcast %}<a class="btn btn-ok h-11" href="{{ b.link }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>{{ b.phone|slice:"-4:" }}</a>
+      {% empty %}<p class="text-sm text-ink-2">Customers who tick the offers box on the QR menu or at the counter show up here.</p>{% endfor %}</div></section>
+</div>
+</div></div>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/owner.js' %}" defer></script>{% endblock %}

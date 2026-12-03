@@ -1,0 +1,27 @@
+{% for col in columns %}
+<section class="kcol" data-col="{{ col.key }}" aria-label="{{ col.label }}">
+  <header class="kcol-head"><h2>{{ col.label }}</h2><span class="kcount" data-count>{{ col.orders|length }}</span></header>
+  <div class="kcol-list" data-list>
+    {% for o in col.orders %}
+    <article class="kcard" data-card data-id="{{ o.pk }}" data-created="{{ o.ts.isoformat }}">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2"><span class="text-3xl font-semibold tracking-tight">#{{ o.token_number }}</span>
+          {% if o.source == 'QR' %}<span class="pill pill-info">QR</span>{% endif %}
+          {% if o.payment_status == 'UNPAID' %}<span class="pill pill-bad">Unpaid</span>{% endif %}</div>
+        <span class="ktimer" data-timer>00:00</span>
+      </div>
+      <ul class="mt-2.5 space-y-1.5">
+        {% for it in o.items.all %}<li class="flex gap-2 text-[15px] leading-snug"><span class="w-7 flex-none font-semibold">{{ it.qty }}×</span>
+          <span><span class="font-medium">{{ it.name }}</span>{% if it.mod_text %}<span class="block text-sm text-ink-2">{{ it.mod_text }}</span>{% endif %}</span></li>{% endfor %}
+      </ul>
+      <div class="mt-3 flex gap-2">
+        <button type="button" class="btn btn-primary h-12 flex-1" data-advance data-from="{{ col.key }}"
+          hx-post="{% url 'kds_advance' o.pk %}" hx-vals='{"from":"{{ col.key }}"}' hx-target="#kds-board" hx-swap="innerHTML" hx-sync="#kds-board:replace">
+          {% if col.key == 'PENDING' %}Start preparing{% elif col.key == 'PREPARING' %}Mark ready{% else %}Handed over{% endif %}</button>
+        {% if o.wa_ready %}<a class="btn btn-ok" href="{{ o.wa_ready }}" target="_blank" rel="noopener" aria-label="WhatsApp: order is ready"><svg class="ic"><use href="#i-chat"/></svg></a>{% endif %}
+      </div>
+    </article>
+    {% empty %}<p class="px-2 py-6 text-center text-sm text-ink-2" data-empty>Nothing here.</p>{% endfor %}
+  </div>
+</section>
+{% endfor %}

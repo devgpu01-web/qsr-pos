@@ -1,0 +1,13 @@
+<aside id="pin-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pin-title" aria-hidden="true">
+  <form id="pin-form" class="space-y-4 p-5" autocomplete="off" novalidate>
+    <div class="flex items-start gap-3">
+      <span class="mt-0.5 inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-bad-tint text-bad"><svg class="ic"><use href="#i-lock"/></svg></span>
+      <div><h2 id="pin-title" class="text-lg">Owner approval</h2><p id="pin-sub" class="text-sm text-ink-2">This is recorded in the audit log.</p></div>
+    </div>
+    <div id="pin-amount-wrap"><label class="label" for="pin-amount">Discount amount (₹)</label><input id="pin-amount" class="field" inputmode="decimal" placeholder="20"></div>
+    <div><label class="label" for="pin-reason">Reason</label><input id="pin-reason" class="field" maxlength="120" placeholder="e.g. Regular customer"></div>
+    <div id="pin-code-wrap"><label class="label" for="pin-code">Owner PIN</label><input id="pin-code" class="field text-center text-xl tracking-[0.6em]" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••"></div>
+    <p id="pin-error" class="text-sm text-bad" role="alert" hidden></p>
+    <div class="grid grid-cols-2 gap-2"><button type="button" class="btn btn-secondary" data-close-sheet="pin-sheet">Cancel</button><button class="btn btn-primary" id="pin-submit">Approve</button></div>
+  </form>
+</aside>

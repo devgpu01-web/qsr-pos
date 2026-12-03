@@ -1,0 +1,22 @@
+{% extends 'staff_base.html' %}
+{% load static %}
+{% block title %}Recipes · {{ shop.name }}{% endblock %}
+{% block content %}
+{{ data|json_script:"recipe-data" }}
+<div id="rec-root" class="flex h-full flex-col" data-url="{% url 'api_recipe' %}">
+  <div class="toolbar"><div class="wrap-col space-y-3">
+    <div class="flex items-center justify-between gap-2"><div><h1 class="text-2xl">Recipes</h1><p class="text-sm text-ink-2">What one portion uses. Sales deduct it automatically.</p></div>
+      <a class="btn btn-secondary h-11" href="{% url 'inventory' %}">Stock</a></div>
+    <div class="flex gap-2"><label class="relative block flex-1"><span class="sr-only">Search items</span><svg class="ic pointer-events-none absolute left-3.5 top-3.5 text-ink-2"><use href="#i-search"/></svg>
+      <input id="rec-q" type="search" class="field !h-11 pl-10" placeholder="Search items and add-ons" autocomplete="off"></label>
+      <button type="button" id="rec-missing-chip" class="chip" aria-pressed="false">No recipe <span class="ml-1.5 opacity-60" id="rec-missing-n">0</span></button></div>
+  </div></div>
+  <div class="scroll-area"><div class="wrap-col space-y-5 p-4">
+    <section><h2 class="mb-2 text-sm font-medium text-ink-2">Menu items</h2><div id="rec-items" class="space-y-2.5"></div></section>
+    <section><h2 class="mb-2 text-sm font-medium text-ink-2">Add-ons (extra cheese, combos…)</h2><div id="rec-mods" class="space-y-2.5"></div></section>
+    <p id="rec-none" class="py-12 text-center text-ink-2" hidden>Nothing matches.</p>
+  </div></div>
+  <div class="pager"><p id="rec-count" class="text-sm text-ink-2"></p></div>
+</div>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/recipes.js' %}" defer></script>{% endblock %}

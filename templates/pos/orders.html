@@ -1,0 +1,21 @@
+{% extends 'staff_base.html' %}
+{% load static %}
+{% block title %}Orders · {{ shop.name }}{% endblock %}
+{% block content %}
+<div id="orders-root" class="flex h-full flex-col" data-owner="{% if request.user.is_owner %}1{% else %}0{% endif %}" data-action-url="{% url 'order_action' 0 %}" data-receipt-url="{% url 'order_receipt' 0 %}">
+  <div class="toolbar"><div class="wrap-col space-y-3">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0"><h1 class="text-2xl">Today’s orders</h1><p class="text-sm text-ink-2">Token, phone or item</p></div>
+      <label class="relative block w-full max-w-[15rem]"><span class="sr-only">Search orders</span>
+        <svg class="ic pointer-events-none absolute left-3.5 top-3.5 text-ink-2"><use href="#i-search"/></svg>
+        <input id="order-search" name="q" type="search" value="{{ q }}" class="field !h-11 pl-10" placeholder="Search orders" autocomplete="off"
+               hx-get="{% url 'orders_list' %}" hx-trigger="input changed delay:250ms, search" hx-target="#orders-list" hx-include="#order-f" hx-vals='{"page":1}'></label>
+    </div>
+    <input type="hidden" id="order-f" name="f" value="{{ f }}"><input type="hidden" id="order-page" name="page" value="{{ page_obj.number }}">
+    {% include 'pos/_orders_filters.html' %}
+  </div></div>
+  <div class="scroll-area"><div id="orders-list" class="wrap-col space-y-3 p-4" hx-get="{% url 'orders_list' %}" hx-trigger="every 10s, refresh" hx-include="#order-search,#order-f,#order-page" hx-sync="this:replace">{% include 'pos/_orders_list.html' %}</div></div>
+  {% include 'pos/_pager.html' with pager_id='orders-pager' url=orders_url target='#orders-list' include='#order-search,#order-f' %}
+</div>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'js/orders.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Sign in · {{ shop.name }}{% endblock %}
+{% block body %}
+<main class="mx-auto flex min-h-[100dvh] max-w-sm flex-col justify-center px-5 py-10">
+  <div class="mb-8 flex items-center gap-3"><span class="logo-mark" aria-hidden="true"></span><h1 class="text-xl">{{ shop.name }}</h1></div>
+  <form method="post" class="card space-y-4 p-5" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <h2 class="text-lg">Sign in</h2>
+    {% if throttled %}<p class="rounded-xl bg-warn-tint px-3 py-2 text-sm text-warn" role="alert">Too many attempts. Wait a few minutes and try again.</p>
+    {% elif form.errors %}<p class="rounded-xl bg-bad-tint px-3 py-2 text-sm text-bad" role="alert">Wrong username or password.</p>{% endif %}
+    <div><label class="label" for="id_username">Username</label><input class="field" id="id_username" name="username" autocomplete="username" autocapitalize="none" required autofocus></div>
+    <div><label class="label" for="id_password">Password</label><input class="field" id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary w-full">Sign in</button>
+  </form>
+  <a href="{% url 'activate' %}" class="btn-quiet mx-auto mt-4 flex">License &amp; Machine ID</a>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+<section class="tv-col" aria-labelledby="h-ready">
+  <h2 id="h-ready" class="tv-h">Now ready</h2>
+  <div class="tv-grid">
+    {% for o in ready %}<div class="tv-token tv-token-ready" data-token="{{ o.token_number }}">#{{ o.token_number }}</div>
+    {% empty %}<p class="tv-empty">Your number appears here when your order is ready.</p>{% endfor %}
+  </div>
+</section>
+<section class="tv-col" aria-labelledby="h-prep">
+  <h2 id="h-prep" class="tv-h">Preparing</h2>
+  <div class="tv-grid">
+    {% for o in preparing %}<div class="tv-token tv-token-prep">#{{ o.token_number }}</div>{% empty %}<p class="tv-empty">No orders in the kitchen.</p>{% endfor %}
+  </div>
+</section>
